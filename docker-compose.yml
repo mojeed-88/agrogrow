@@ -1,0 +1,42 @@
+
+services:
+  mongodb:
+    image: mongo:8
+    container_name: agrogrow-mongodb
+    restart: unless-stopped
+    volumes:
+      - agrogrow-mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: ./agrogrow-backend
+    container_name: agrogrow-backend
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    env_file:
+      - ./agrogrow-backend/.env
+    environment:
+      PORT: "5000"
+      MONGODB_URI: mongodb://mongodb:27017/agrogrow
+      CLIENT_ORIGIN: http://localhost:8080,http://127.0.0.1:8080
+    depends_on:
+      mongodb:
+        condition: service_healthy
+
+  frontend:
+    build: ./agrogrow-frontend
+    container_name: agrogrow-frontend
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+
+volumes:
+  agrogrow-mongo-data:
+    name: agrogrow-mongo-data

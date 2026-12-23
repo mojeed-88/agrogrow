@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: agrogrow
+  labels:
+    app: agrogrow
+    environment: development
